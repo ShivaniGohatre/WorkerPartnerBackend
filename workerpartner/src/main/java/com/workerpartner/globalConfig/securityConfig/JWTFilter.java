@@ -12,6 +12,7 @@ import org.springframework.util.StringUtils;
 import org.springframework.web.filter.OncePerRequestFilter;
 
 import io.jsonwebtoken.Claims;
+import io.jsonwebtoken.JwtException;
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
@@ -29,22 +30,23 @@ public class JWTFilter extends OncePerRequestFilter {
 	}
 	
 	@Override
-	protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response, FilterChain filterChain)
-			throws ServletException, IOException {
+	protected void doFilterInternal(HttpServletRequest req, HttpServletResponse res, FilterChain chain)
+	        throws ServletException, IOException {
 
-       String header = request.getHeader("Authorization");
-       if(StringUtils.hasText(header) && header.startsWith("Bearer"))
-       {
-    	   Claims claims = jwtservice.parseClaims(header.substring(7));
-    	   
-    	   var auth = new UsernamePasswordAuthenticationToken(Long.valueOf(claims.getSubject()),
-    			   null, List.of(new SimpleGrantedAuthority("ROLE_" + claims.get("role"))));  
-    	   
-    	   SecurityContextHolder.getContext().setAuthentication(auth);
-    	    
-       }
-       filterChain.doFilter(request, response);
-       
+	    String header = req.getHeader("Authorization");
+	    if (header != null && header.startsWith("Bearer ")) {
+	        try {
+	            Claims claims = jwtservice.parseClaims(header.substring(7));
+	            var auth = new UsernamePasswordAuthenticationToken(
+	                    Long.valueOf(claims.getSubject()), null,
+	                    List.of(new SimpleGrantedAuthority("ROLE_" + claims.get("role"))));
+	            SecurityContextHolder.getContext().setAuthentication(auth);
+	        } catch (JwtException | IllegalArgumentException e) {   // [CHANGED] expired, bad signature, malformed
+	            SecurityContextHolder.clearContext();               // treat the request as "not logged in"
+	        }
+	    }
+	    
+	    chain.doFilter(req, res);
        
 		
 	}

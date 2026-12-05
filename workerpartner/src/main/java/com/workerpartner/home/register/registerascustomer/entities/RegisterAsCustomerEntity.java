@@ -26,6 +26,7 @@ public class RegisterAsCustomerEntity {
     private String lastName;
     private String phone;
 	private String address;
+	private String city;
     private String state;
     private String pincode;
     private String email;

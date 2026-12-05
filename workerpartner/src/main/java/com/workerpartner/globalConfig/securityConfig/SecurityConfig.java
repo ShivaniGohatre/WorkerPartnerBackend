@@ -25,7 +25,7 @@ public class SecurityConfig {
 	{
 		http.csrf(csrf -> csrf.disable()).cors(Customizer.withDefaults())
 		.sessionManagement(s -> s.sessionCreationPolicy(SessionCreationPolicy.STATELESS)).
-		authorizeHttpRequests(a -> a.requestMatchers("/api/find/**","/api/register*").permitAll().anyRequest().authenticated()).addFilterBefore(filter, UsernamePasswordAuthenticationFilter.class);
+		authorizeHttpRequests(a -> a.requestMatchers("/error").permitAll().requestMatchers("/api/find/**","/api/register*").permitAll().anyRequest().authenticated()).addFilterBefore(filter, UsernamePasswordAuthenticationFilter.class);
 		
 		return http.build();
 	}
